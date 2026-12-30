@@ -167,9 +167,15 @@ $('.luas27').innerHTML = Array.from({ length: 27 }, (_, i) => `<i style="--i:${i
 /* ---------- WhatsApp ---------- */
 const form = $('#form');
 let pulso = 0;
+const PERGUNTAS = {
+  "de manhã": "De manhã, em que horário eu poderia marcar?",
+  "à tarde": "À tarde, em que horário eu poderia marcar?",
+  "em qualquer horário": "Posso de manhã ou à tarde. Quais horários você tem disponíveis?"
+};
 const mensagem = () => {
   const d = new FormData(form), t = d.get('tratamento'), p = d.get('periodo'), h = d.get('duracao'), s = h ? `, sessão de ${h}` : '';
-  return t ? `Olá, Kezia! Gostaria de agendar: ${t}${s}. Posso ir ${p}.` : `Olá, Kezia! Gostaria de agendar ${h ? `uma sessão de ${h}` : "um horário"} e preciso de ajuda para escolher o tratamento. Posso ir ${p}.`;
+  const quando = PERGUNTAS[p];
+  return t ? `Olá, Kezia! Gostaria de agendar: ${t}${s}. ${quando}` : `Olá, Kezia! Gostaria de agendar ${h ? `uma sessão de ${h}` : "um horário"} e preciso de ajuda para escolher o tratamento. ${quando}`;
 };
 const atualiza = () => { $('#previa').textContent = mensagem(); };
 form.addEventListener('change', atualiza); atualiza();
