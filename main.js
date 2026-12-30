@@ -46,19 +46,19 @@ const poeira = calmo ? null : (() => {
       pos = mix(pos, anel, fa); pos = mix(pos, cres, fc);
       vec2 d = pos - uMouse; pos += normalize(d + .001) * exp(-dot(d,d)/16000.) * 46. * z;
       float forma = max(fa, fc);
-      float tam = mix(1.4 + pow(a.z, 6.)*9., 1.3 + b.y*mix(1.9, 1.1, fc), forma);
+      float tam = mix(1.4 + pow(a.z, 6.)*1.8 + pow(a.z, 60.)*17., 1.3 + b.y*mix(1.9, 1.1, fc), forma);
       vB = smoothstep(4., 9., tam);
-      vA = mix(.62, .2, vB) * (.55 + .45*sin(uT*(.6+b.y) + a.x*50.));
+      vA = mix(.62, 1.5, vB) * (.55 + .45*sin(uT*(.6+b.y) + a.x*50.));
       vA *= mix(uLivre, 1., forma) * mix(1., b.x < .7 ? 1.35 : 1.15, fc);
       gl_Position = vec4(pos/uRes*vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
       gl_PointSize = tam * uDpr * 1.5;
     }`, `
     precision mediump float; varying float vA, vB; uniform float uNoite;
     void main(){
-      float r = length(gl_PointCoord - .5) * 2.;
-      float m = mix(smoothstep(1., .1, r), smoothstep(1., .75, r), vB);
+      vec2 q = abs(gl_PointCoord - .5) * 2.; float r = length(q), s = sqrt(q.x) + sqrt(q.y);
+      float m = mix(smoothstep(1., .1, r), smoothstep(1., .8, s), vB);
       vec3 c = mix(vec3(.63,.42,.12), vec3(.97,.82,.55), uNoite);
-      float k = m * vA; gl_FragColor = vec4(c*k, k);
+      float k = m * min(vA, 1.); gl_FragColor = vec4(c*k, k);
     }`);
   let n = 0, dpr = 1;
   function tamanho() {
@@ -88,7 +88,7 @@ const poeira = calmo ? null : (() => {
 /* ---------- Lua com fases (vista do hemisfério sul: cresce pela esquerda) ---------- */
 const lua = (() => {
   const cv = $('#lua'), gl = cv.getContext('webgl', { alpha: true });
-  if (!gl) { cv.style.background = 'radial-gradient(circle at 35% 40%,#FFF1D2,#C99A4C 60%,#5A0F1C)'; return null; }
+  if (!gl) { cv.style.background = 'radial-gradient(circle at 35% 40%,#FFF1D2,#C99A4C 60%,#8A6420)'; return null; }
   const pr = programa(gl, `attribute vec2 a; varying vec2 v; void main(){ v = a; gl_Position = vec4(a,0.,1.); }`, `
     precision highp float; varying vec2 v; uniform float uFase, uGiro, uPx; uniform vec2 uInc;
     float h(vec3 p){ p = fract(p*.3183099+.1); p *= 17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -116,7 +116,7 @@ const lua = (() => {
       float bruto = dot(n,L), lz = smoothstep(-.04,.16,bruto) * (.42 + .72*clamp(dot(nn,L),0.,1.));
       float mar = smoothstep(.36,.62, fbm(p*1.5+vec3(8.31,4.77,6.43)));
       vec3 claro = mix(vec3(.72,.47,.18), vec3(1.,.93,.79), mar*.65 + h0*.42);
-      vec3 noite = vec3(.27,.055,.095) * (.72 + h0*.6) + vec3(.55,.2,.16)*pow(1.-n.z,3.)*.5;
+      vec3 noite = vec3(.42,.29,.12) * (.72 + h0*.6) + vec3(.75,.55,.25)*pow(1.-n.z,3.)*.5;
       vec3 c = mix(noite, claro, clamp(lz,0.,1.));
       float al = smoothstep(1., 1.-uPx*3., sqrt(r2));
       gl_FragColor = vec4(c*al, al);
@@ -200,7 +200,7 @@ const hero = $('.hero'), portal = $('.portal'), foto = $('.portal img'), sombra 
 const fases = $('.fases'), sessao = $('.sessao'), agendar = $('.agendar'), alvo = $('.lua-alvo'), topo = $('.topo'), relogio = $('.relogio'), num = $('#minutos');
 const paral = $$('[data-parallax]').map(el => ({ el, img: $('img', el), k: +el.dataset.parallax }));
 const nascem = $$('[data-nasce]'), luaCv = $('#lua'); let fundoAtual = '';
-const RAZ = 3485 / 2400;
+const RAZ = 2908 / 2400;
 let y = scrollY, yAnt = scrollY, ativa = -1, inicio = 0, noite = 0, mx = -9999, my = -9999, cx = 0, cy = 0, ix = 0, iy = 0, ultMin = '', foco = 0, focoF = 0, sx = 0, sy2 = 0, h1Topo = 400;
 
 function mede() {
@@ -215,10 +215,10 @@ function cenaHero(p, intro) {
   const c = [lerp(C0[0], vw / 2, e), lerp(C0[1], vh / 2, e)];
   const R = lerp(R0, Math.hypot(vw, vh) / 2 * 1.02, Math.pow(e, 1.5)) * lerp(.02, 1, intro);
   const W = Math.max(vw, vh / RAZ), H = W * RAZ;
-  let s = lerp(2.15 * R0 / W * lerp(1.35, 1, intro), 1, e);
+  let s = lerp(2.62 * R0 / W * lerp(1.35, 1, intro), 1, e);
   const x1 = Math.max(0, c[0] - R), x2 = Math.min(vw, c[0] + R), y1 = Math.max(0, c[1] - R), y2 = Math.min(vh, c[1] + R);
   s = Math.max(s, (x2 - x1) / W, (y2 - y1) / H);
-  let tx = lerp(C0[0] - .52 * W * s, (vw - W) / 2, e), ty = lerp(C0[1] - .335 * H * s, clamp(vh * (movel ? .3 : .4) - .22 * H, vh - H, 0), e);
+  let tx = lerp(C0[0] - .617 * W * s, clamp(vw / 2 - .64 * W, vw - W, 0), e), ty = lerp(C0[1] - .37 * H * s, clamp(vh * (movel ? .3 : .4) - .27 * H, vh - H, 0), e);
   const sol = 1 - e; tx += sx * 26 * sol; ty += sy2 * 18 * sol;
   tx = clamp(tx, x2 - W * s, x1); ty = clamp(ty, y2 - H * s, y1);
   portal.style.clipPath = `circle(${R.toFixed(1)}px at ${c[0].toFixed(1)}px ${c[1].toFixed(1)}px)`;
@@ -277,9 +277,9 @@ function quadro(ms) {
     }
     return top;
   });
-  const [tS, tG, tA] = tops, fundo = tS < vh * .08 && tG > vh * .08 ? '#5A0F1C' : '';
+  const [tS, tG, tA] = tops, fundo = tS < vh * .08 && tG > vh * .08 ? '#F6DF9C' : '';
   if (fundo !== fundoAtual) { document.body.style.backgroundColor = fundo; fundoAtual = fundo; }
-  const escuro = (ph > .5 && sy < fTop - 60) || (tS < 40 && tG > 40) || tA < 40;
+  const escuro = ph > .5 && sy < fTop - 60;
   topo.classList.toggle('escuro', escuro);
   if (Math.abs(sy - yAnt) > 6) { topo.classList.toggle('some', sy > yAnt && sy > 200); yAnt = sy; }
 
@@ -297,8 +297,8 @@ function quadro(ms) {
     const anel = circulo(foco);
     focoF = lerp(focoF, quer === foco ? anel.f : 0, foco ? .055 : .2);
     const q = alvo.getBoundingClientRect(), cres = suave(.55, 1, (vh - tA) / vh);
-    noite = lerp(noite, (ph > .45 && sy < fTop - vh * .6) || (tS < vh * .4 && tG > vh * .5) || tA < vh * .45 ? 1 : 0, .07);
-    poeira.desenha({ t, y, mx, my, anel: anel.c, anelF: focoF, esp: anel.e, pulso, cres: [q.left, q.top, movel ? vw * .26 : Math.min(vw * .24, vh * .42)], cresF: cres, noite, livre: lerp(lerp(.6, .17, suave(hh - vh * .8, hh, y)), lerp(.45, .22, cres), noite) });
+    noite = lerp(noite, ph > .45 && sy < fTop - vh * .6 ? 1 : 0, .07);
+    poeira.desenha({ t, y, mx, my, anel: anel.c, anelF: focoF, esp: anel.e, pulso, cres: [q.left, q.top, movel ? vw * .26 : Math.min(vw * .24, vh * .42)], cresF: cres, noite, livre: lerp(lerp(.6, .17, suave(hh - vh * .8, hh, y)), lerp(.2, .22, cres), noite) });
   }
   if (cursorOk) { cx = lerp(cx, mx, .2); cy = lerp(cy, my, .2); cursor.style.transform = `translate3d(${cx}px,${cy}px,0)`; }
   requestAnimationFrame(quadro);
