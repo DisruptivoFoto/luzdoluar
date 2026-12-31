@@ -29,17 +29,18 @@ p{text-wrap:pretty}
 @media (hover:hover){.botao:hover{color:var(--tinta)}.botao:hover::before{top:-60%}.link:hover{text-decoration-thickness:2px}}
 
 /* topo */
-.topo{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px var(--margem);transition:transform .5s var(--suave),color .4s}
+.topo{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px var(--margem);transition:transform .5s var(--suave),color .4s}
 .topo.some{transform:translateY(-110%)}
 .topo:focus-within{transform:none}
-.marca{display:flex;align-items:center;text-decoration:none;font:400 2rem/1 "Alex Brush",cursive;white-space:nowrap}
-.marca svg{width:38px;margin-right:-12px;fill:none;stroke:var(--ouro);stroke-width:1.6}
+.marca{display:grid;flex:none}
+.marca img{grid-area:1/1;width:190px;transition:opacity .4s}
+.marca .logo-escuro,.topo.escuro .logo-claro{opacity:0}
 .topo nav{display:flex;gap:32px}
 .topo nav a{text-decoration:none;font-size:.97rem;padding:8px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--suave)}
 .topo nav a:hover{background-size:100% 1px}
 .topo .botao{padding:14px 22px}
 .topo.escuro{color:var(--claro)}
-.topo.escuro .marca svg{stroke:var(--luz)}
+.topo.escuro .logo-escuro{opacity:1}
 .topo.escuro .botao{background:var(--claro);color:var(--tinta)}
 
 /* portada */
@@ -169,15 +170,17 @@ legend{font:400 1.55rem/1.2 var(--display);margin-bottom:18px;padding:0}
 .previa{background:var(--claro);border-radius:22px 22px 22px 4px;padding:20px 24px;margin-bottom:24px;max-width:52ch}
 .agendar .botao{padding:20px 32px;font-size:1.08rem}
 .agendar :focus-visible{outline-color:var(--tinta)}
-footer{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding:24px var(--margem);font-size:.95rem;color:var(--tinta-2)}
+.logo-rodape{width:240px}
+footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding:24px var(--margem);font-size:.95rem;color:var(--tinta-2)}
 footer a{text-decoration:none;padding:4px 0}
 footer .credito{color:var(--ouro-texto);text-decoration:underline;text-underline-offset:4px}
 
 @media (max-width:1100px) and (min-width:800px){.fases-nav button{flex-direction:column;align-items:flex-start}}
 @media (max-width:799px){
-  .topo{padding:12px var(--margem)}
+  .topo{padding:8px var(--margem)}
   .topo nav{display:none}
-  .marca{font-size:1.75rem}
+  .marca img{width:140px}
+  .logo-rodape{width:200px}
   .portal{clip-path:circle(min(40vw,23svh) at 50% 34%)}
   .hero-texto{max-width:none;justify-content:flex-end;padding:0 var(--margem) 30px}
   h1{font-size:clamp(3rem,min(16.5vw,9.6svh),6rem)}
